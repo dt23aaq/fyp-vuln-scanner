@@ -37,7 +37,6 @@ def to_vuln_rows(service_rows: list[dict]) -> list[tuple]:
             service.version,
             rule.finding,
             rule.cvss,
-            rule.exploited,
             rule.rule_id,
             rule.evidence_type,
         )
@@ -101,7 +100,7 @@ def load_to_postgres(vuln_rows: list[tuple], dsn: str) -> int:
     if vuln_rows:
         for (
             ip, port, protocol, service, product, version, finding, cvss,
-            exploited, rule_id, evidence_type,
+            rule_id, evidence_type,
         ) in vuln_rows:
             cur.execute(
                 """
@@ -143,7 +142,7 @@ def load_to_postgres(vuln_rows: list[tuple], dsn: str) -> int:
                 )
                 """,
                 (
-                    service_id, finding, severity, cvss, exploited, rule_id,
+                    service_id, finding, severity, cvss, False, rule_id,
                     evidence_type, service_id, finding, rule_id,
                 ),
             )

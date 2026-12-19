@@ -2,9 +2,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "code"))
 
+from nmap_to_postgresql import load_to_postgres
 from scanner_core import ServiceRecord, match_vulnerabilities, parse_nmap_xml
 
 
@@ -31,6 +33,29 @@ class ScannerCoreTests(unittest.TestCase):
             source.flush()
             with self.assertRaises(Exception):
                 parse_nmap_xml(source.name)
+
+    def test_database_loader_never_marks_service_matches_verified(self):
+        cursor = Mock()
+        cursor.fetchone.side_effect = [(1,), (2,)]
+        connection = Mock()
+        connection.cursor.return_value = cursor
+        psycopg2 = Mock()
+        psycopg2.connect.return_value = connection
+        psycopg2.OperationalError = Exception
+        finding = (
+            "192.0.2.10", 1524, "tcp", "unknown", "", "", "Direct RCE",
+            10.0, "metasploitable-bindshell", "port-heuristic",
+        )
+
+        with patch.dict(sys.modules, {"psycopg2": psycopg2}):
+            load_to_postgres([finding], "test-dsn")
+
+        vulnerability_insert = next(
+            call for call in cursor.execute.call_args_list
+            if "INSERT INTO vulnerabilities" in call.args[0]
+        )
+        self.assertIs(vulnerability_insert.args[1][4], False)
+        self.assertFalse(any("DELETE FROM" in call.args[0] for call in cursor.execute.call_args_list))
 
 
 if __name__ == "__main__":

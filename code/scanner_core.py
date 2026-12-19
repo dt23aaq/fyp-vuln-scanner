@@ -26,7 +26,6 @@ class VulnerabilityRule:
     rule_id: str
     finding: str
     cvss: float
-    exploited: bool
     ports: frozenset[int]
     service_pattern: Optional[str] = None
     product_pattern: Optional[str] = None
@@ -48,33 +47,33 @@ class VulnerabilityRule:
 
 RULES = (
     VulnerabilityRule(
-        "vsftpd-2.3.4", "CVE-2011-2523", 10.0, True, frozenset({21}),
+        "vsftpd-2.3.4", "CVE-2011-2523", 10.0, frozenset({21}),
         product_pattern=r"vsftpd", version_pattern=r"2\.3\.4",
         evidence_type="version-match",
     ),
     VulnerabilityRule(
-        "ssh-version-disclosure", "CWE-200", 2.1, False, frozenset({22}),
+        "ssh-version-disclosure", "CWE-200", 2.1, frozenset({22}),
         service_pattern=r"ssh", evidence_type="service-exposure",
     ),
     VulnerabilityRule(
-        "samba-3.0.20", "CVE-2007-2447", 9.3, True, frozenset({445}),
+        "samba-3.0.20", "CVE-2007-2447", 9.3, frozenset({445}),
         product_pattern=r"samba", version_pattern=r"3\.0\.20",
         evidence_type="version-match",
     ),
     VulnerabilityRule(
-        "metasploitable-bindshell", "Direct RCE", 10.0, True, frozenset({1524}),
+        "metasploitable-bindshell", "Direct RCE", 10.0, frozenset({1524}),
         evidence_type="port-heuristic",
     ),
     VulnerabilityRule(
-        "mysql-weak-auth", "CWE-521", 8.1, True, frozenset({3306}),
+        "mysql-weak-auth", "CWE-521", 8.1, frozenset({3306}),
         service_pattern=r"mysql", evidence_type="port-heuristic",
     ),
     VulnerabilityRule(
-        "postgres-weak-auth", "Weak Auth", 7.5, True, frozenset({5432}),
+        "postgres-weak-auth", "Weak Auth", 7.5, frozenset({5432}),
         service_pattern=r"postgres", evidence_type="port-heuristic",
     ),
     VulnerabilityRule(
-        "unrealircd-3.2.8.1", "CVE-2010-2075", 10.0, True, frozenset({6667}),
+        "unrealircd-3.2.8.1", "CVE-2010-2075", 10.0, frozenset({6667}),
         product_pattern=r"unrealircd", version_pattern=r"3\.2\.8\.1",
         evidence_type="version-match",
     ),
